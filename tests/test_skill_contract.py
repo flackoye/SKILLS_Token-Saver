@@ -31,6 +31,20 @@ class SkillContractTests(unittest.TestCase):
         self.assertIn("$token-saver", metadata)
         self.assertIn("allow_implicit_invocation: false", metadata)
 
+    def test_readme_explains_installation_and_invocation_concisely(self) -> None:
+        readme_path = SKILL_ROOT / "README.md"
+        self.assertTrue(readme_path.is_file())
+        text = readme_path.read_text(encoding="utf-8")
+        self.assertLessEqual(len(text.splitlines()), 150)
+        self.assertIn("$token-saver", text)
+        self.assertIn("CODEX_HOME", text)
+        self.assertIn("skill-installer", text)
+        self.assertIn("安装", text)
+        self.assertIn("## 为什么", text)
+        self.assertIn("## 快速开始", text)
+        self.assertIn("git clone", text)
+        self.assertNotIn("在本仓库根目录打开 PowerShell", text)
+
 
 if __name__ == "__main__":
     unittest.main()
