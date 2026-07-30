@@ -1,0 +1,7 @@
+interface:
+  display_name: "Token Saver"
+  short_description: "Reduce unnecessary codebase context reads"
+  default_prompt: "Use $token-saver to inspect and change this codebase with minimal context usage."
+
+policy:
+  allow_implicit_invocation: false
