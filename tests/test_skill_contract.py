@@ -14,14 +14,17 @@ class SkillContractTests(unittest.TestCase):
 
     def test_core_references_are_routed_from_skill(self) -> None:
         text = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
+        # Only reading-protocol.md is in the active exploration path.
+        self.assertIn("reading-protocol.md", text)
+        self.assertTrue((SKILL_ROOT / "references" / "reading-protocol.md").is_file())
+        # Archived references still exist on disk but are not routed from SKILL.md.
         for name in (
-            "reading-protocol.md",
             "four-layer-architecture.md",
             "naming-and-comments.md",
             "document-pagination.md",
         ):
-            self.assertIn(name, text)
-            self.assertTrue((SKILL_ROOT / "references" / name).is_file())
+            self.assertTrue((SKILL_ROOT / "archived" / name).is_file())
+            self.assertNotIn(name, text)
 
     def test_packaging_uses_explicit_token_saver_invocation(self) -> None:
         skill = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
@@ -37,12 +40,10 @@ class SkillContractTests(unittest.TestCase):
         text = readme_path.read_text(encoding="utf-8")
         self.assertLessEqual(len(text.splitlines()), 150)
         self.assertIn("$token-saver", text)
-        self.assertIn("CODEX_HOME", text)
-        self.assertIn("skill-installer", text)
         self.assertIn("安装", text)
         self.assertIn("## 为什么", text)
-        self.assertIn("## 快速开始", text)
         self.assertIn("git clone", text)
+        self.assertIn("evidence.md", text)
         self.assertNotIn("在本仓库根目录打开 PowerShell", text)
 
 

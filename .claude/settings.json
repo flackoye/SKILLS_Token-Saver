@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -B scripts/context_guard.py check . --strict)",
+      "Bash(python -B -m unittest discover -s tests -v)",
+      "Bash(python -B scripts/context_guard.py map . --limit 15)",
+      "Skill(claude-api)",
+      "Skill(claude-api:*)"
+    ]
+  }
+}

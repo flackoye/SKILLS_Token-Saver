@@ -1,74 +1,65 @@
 ---
 name: token-saver
-description: Use when exploring, reviewing, debugging, or changing a codebase where large files, broad searches, repeated reads, oversized project documents, or premature file splitting could waste context.
+description: Use when exploring a codebase to locate the code behind a change request. Focuses exploration through a question-driven evidence chain so you gather only what you need and stop when you know enough.
 ---
 
 # Token Saver
 
 ## Core principle
 
-Gather the minimum evidence needed for a correct change. More context is not more certainty when it is irrelevant, duplicated, or truncated.
-
-**For repository task files, search before reading and expand only to close a named evidence gap.** Violating this rule for speed or completeness violates its purpose.
+Gather the minimum evidence needed for a correct change. Every read must answer a named question. Stop when all questions are answered — not when everything "might be related."
 
 ## Required workflow
 
-1. Read governing repository instructions. If the platform requires a selected instruction or skill file to be read completely, comply; do not automatically load its optional references.
-2. Map paths and sizes without printing contents. Run `scripts/context_guard.py map <root>` from this skill when useful.
-3. Search for the requested symbol, error, route, heading, or caller with bounded `rg` results.
-4. Read the smallest useful range, initially no more than 120 lines per file.
-5. For files over 200 lines, do not read the whole file. Expand around relevant matches only.
-6. Before another read, state the unresolved question it will answer. Never re-read the same range in one task.
-7. Stop exploring when the change, dependencies, and verification path are known.
+1. **Map the project.** Run `scripts/context_guard.py map <root>` to see file sizes and paths without reading contents.
+2. **Create the evidence file.** Write `.token-saver/evidence.md` in the project root. Declare the task and your first question.
+3. **Search before reading.** Use `rg` with a scoped glob to locate the symbol, error, route, or heading. Never read a file cold.
+4. **Read the smallest useful range.** Start with at most 120 lines around the best match. For files over 200 lines, read only targeted ranges.
+5. **Record the answer.** After each read, update `.token-saver/evidence.md`: mark the question done, write a one-sentence answer with file:line, and add any new questions the answer raised.
+6. **Expand deliberately.** Each new read must answer a named question already in the evidence file. Never re-read the same range.
+7. **Stop when the verdict is ready.** The verdict names the target file, the change, and the verification command. If you do not know these three things, keep exploring. If you do, stop.
 
-## Change discipline
+## Evidence file format
 
-- Treat 200 lines as a responsibility warning, not an automatic split command.
-- Preserve an existing project's architecture and conventions unless the task explicitly changes them.
-- Split only when the resulting units have clear responsibilities and interfaces.
-- Keep unrelated cleanup outside the task.
-- Use `scripts/context_guard.py check <root>` for line-limit warnings. Review L0-L3 dependency direction from the architecture contract; generic cross-language import regexes are not reliable. The script never edits files.
+```markdown
+# Evidence: <one-line task summary>
 
-## Load references only when needed
+## Questions & Answers
+- [x] Q: Where is <symbol> defined? → A: <file:line> — <one-sentence fact>
+- [ ] Q: Which callers depend on <behavior>? → A: <file:line>, <file:line>
+- [ ] Q: What test covers <scenario>? → (searching)
 
-- Repository exploration or repeated/truncated reads: [reading-protocol.md](references/reading-protocol.md)
-- New modules, architecture, dependency direction, or splitting: [four-layer-architecture.md](references/four-layer-architecture.md)
-- Naming or comment decisions: [naming-and-comments.md](references/naming-and-comments.md)
-- `功能列表.md`, `任务进展.md`, feature lists, progress logs, or oversized Markdown: [document-pagination.md](references/document-pagination.md)
+## Verdict
+Edit <file:line>. <concrete change>. Verify: <command>.
+```
 
-Do not read all references by default.
+- `[ ]` = unanswered. `[x]` = answered.
+- Each answer is one sentence. Include file:line.
+- New questions discovered during reading are appended to the list.
+- The verdict is written only when all questions are answered.
 
 ## Red flags
 
-Stop and narrow the operation when any of these occurs:
+Stop and narrow the operation when:
 
 - "Reading the whole file is safer."
-- "Load every related document for completeness."
+- "Let me load every related document for completeness."
 - A tool result truncates and the response is to repeat the same broad read.
-- A required-background link is treated as permission to load every linked file.
-- A file exceeds 200 lines, so it is split before responsibilities are identified.
+- You are reading without a named question in the evidence file.
+- The evidence file has more than 5 unanswered questions — scope is too broad.
 - Exploration starts designing unrelated architecture.
-
-## Rationalization checks
-
-| Excuse | Reality |
-|---|---|
-| "The whole file is safer." | Irrelevant lines add noise; search and targeted context preserve evidence. |
-| "Every linked document is required background." | Load only mandatory instructions and references routed for the current question. |
-| "The result truncated, so repeat it in chunks." | Narrow the query or resume after the last confirmed range. |
-| "Over 200 lines means it must be split." | Size triggers a cohesion review; responsibilities determine boundaries. |
 
 ## Quick contract
 
 | Situation | Required action |
 |---|---|
-| Unknown repository | Map names and sizes; inspect governing instructions |
+| Unknown repository | `context_guard.py map` first |
 | Known symbol/error | `rg` first; read around matches |
 | File over 200 lines | Targeted ranges only |
 | Output truncated | Narrow the query; never repeat the broad read |
-| Enough evidence | Stop reading and act or report |
-| Large file found | Assess cohesion before proposing a split |
+| All questions answered | Write verdict and stop |
+| Unanswered questions > 5 | Narrow the task scope |
 
-## Example
+## Reference
 
-For “change refund validation,” first search for `refund`, its validator, tests, and callers. Read only the matched definitions and surrounding control flow. Do not open the complete service, controller, repository, feature list, and progress log merely because they may be related.
+For detailed search-and-read protocol, see [reading-protocol.md](references/reading-protocol.md). Load it only when exploration stalls, output truncates, or repeated reads occur.
